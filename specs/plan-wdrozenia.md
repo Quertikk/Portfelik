@@ -1,6 +1,6 @@
 # Plan wdrożenia Portfelika
 
-Lista kontrolna do odznaczania: `[ ]` do zrobienia, `[x]` zrobione. Wymagania i kryteria akceptacji: [wymagania.md](wymagania.md). Przy każdym zadaniu podano ID wymagania, wykonawcę i szacunek w dniach roboczych.
+Lista kontrolna do odznaczania: `[ ]` do zrobienia, `[x]` zrobione. Wymagania i kryteria akceptacji: [specyfikacja.md](../docs/specyfikacja.md). Przy każdym zadaniu podano ID wymagania, wykonawcę i szacunek w dniach roboczych.
 
 Każda pozycja kodowa spełnia Definition of Done. Praca idzie na gałęzi `feature/<ID>`, a PR recenzuje druga osoba. Nowa logika ma test automatyczny, a scenariusz trafia do `docs/testy.md`. Widok na telefonie jest sprawdzony, backlog zaktualizowany.
 
@@ -12,26 +12,26 @@ Skróty: **V** Valentyn, **D** Daria, **F** Filip.
 
 ### Proces i repozytorium
 - [ ] Tablica GitHub Projects z kolumnami: Backlog, Sprint, W toku, Review, Zrobione (V)
-- [ ] Jedna Issue na każdą pozycję F i NF, z etykietą sprintu i osobą (V, D)
-- [ ] Dwa błędy zgłoszone przez Filipa w sprincie 0 (uruchomienie na Windows, widok na telefonie) wpisane jako Issues ze statusem „” (F)
+- [x] Jedna Issue na każdą pozycję F i NF, z etykietą sprintu i osobą (V, D)
+- [x] Dwa błędy zgłoszone przez Filipa w sprincie 0 (uruchomienie na Windows, widok na telefonie) wpisane jako Issues ze statusem „” (F)
 - [ ] Ochrona gałęzi `main`: wymagany PR i jedna recenzja (V)
-- [ ] Szablon PR z listą Definition of Done w `.github/pull_request_template.md` (V)
-- [ ] Specyfikacja przeniesiona do `docs/specyfikacja.md`, pozostałe pliki z `specs/` zachowane (D)
+- [x] Szablon PR z listą Definition of Done w `.github/pull_request_template.md` (V)
+- [x] Specyfikacja przeniesiona do `docs/specyfikacja.md`, pozostałe pliki z `specs/` zachowane (D)
 - [ ] Pisemne potwierdzenie prowadzącego, że nowy temat jest zaakceptowany (e-mail), dopisane do `docs/postepy.md` (V)
 
 ### Testy
-- [ ] `pytest` w `requirements.txt` (F)
-- [ ] `tests/conftest.py` z tymczasową bazą (nadpisanie `db.DB_PATH`) i klientem Flask (F)
-- [ ] Testy `parse_amount`: poprawne formaty, `0`, liczba ujemna, `inf`, `nan`, tekst (F)
-- [ ] Testy `parse_month`, `shift_month`, filtra `zl` (F)
-- [ ] Workflow `.github/workflows/tests.yml` uruchamiający `pytest` przy każdym PR (F)
+- [x] `pytest` w `requirements.txt` (F)
+- [x] `tests/conftest.py` z tymczasową bazą (nadpisanie `db.DB_PATH`) i klientem Flask (F)
+- [x] Testy `parse_amount`: poprawne formaty, `0`, liczba ujemna, `inf`, `nan`, tekst (F)
+- [x] Testy `parse_month`, `shift_month`, filtra `zl` (F)
+- [x] Workflow `.github/workflows/tests.yml` uruchamiający `pytest` przy każdym PR (F)
 
 ### Migracje i bezpieczeństwo
-- [ ] `db.py`: lista `MIGRATIONS` stosowana według `PRAGMA user_version`, migracja 1 to obecny schemat (V)
-- [ ] NF8: `app.secret_key` z `SECRET_KEY` (lokalnie plik w `.gitignore`) (F)
-- [ ] NF8: `SESSION_COOKIE_HTTPONLY` i `SESSION_COOKIE_SAMESITE="Lax"` (F)
-- [ ] NF8: `parse_amount` łapie także `OverflowError` (F)
-- [ ] NF8: Flask-WTF `CSRFProtect` i `{{ csrf_token() }}` w każdym formularzu POST (F)
+- [x] `db.py`: lista `MIGRATIONS` stosowana według `PRAGMA user_version`, migracja 1 to obecny schemat (V)
+- [x] NF8: `app.secret_key` z `SECRET_KEY` (lokalnie plik w `.gitignore`) (F)
+- [x] NF8: `SESSION_COOKIE_HTTPONLY` i `SESSION_COOKIE_SAMESITE="Lax"` (F)
+- [x] NF8: `parse_amount` łapie także `OverflowError` (F)
+- [x] NF8: Flask-WTF `CSRFProtect` i `{{ csrf_token() }}` w każdym formularzu POST (F)
 
 ---
 
@@ -39,53 +39,53 @@ Skróty: **V** Valentyn, **D** Daria, **F** Filip.
 
 ### F6 Logowanie i rejestracja (F, 1,5 dnia)
 - [ ] Migracja 2: `users.email` (UNIQUE) i `users.password_hash`; scalona do `main` pierwszego dnia
-- [ ] `auth.py` (Blueprint): `/rejestracja`, `/logowanie`, `/wyloguj`
-- [ ] Hasła przez `werkzeug.security`, minimum 8 znaków
-- [ ] Komunikat błędnego logowania nie ujawnia, co jest błędne
-- [ ] `load_user` w `app.py` zastąpiony sprawdzeniem sesji z przekierowaniem na logowanie
-- [ ] Usunięty `/user` i selektor „” z `base.html`
-- [ ] Szablony `login.html` i `register.html`
-- [ ] Seed demo tylko w trybie deweloperskim, hasło demo opisane w README
-- [ ] Testy: rejestracja, logowanie, złe hasło, dostęp bez logowania
+- [x] `auth.py` (Blueprint): `/rejestracja`, `/logowanie`, `/wyloguj`
+- [x] Hasła przez `werkzeug.security`, minimum 8 znaków
+- [x] Komunikat błędnego logowania nie ujawnia, co jest błędne
+- [x] `load_user` w `app.py` zastąpiony sprawdzeniem sesji z przekierowaniem na logowanie
+- [x] Usunięty `/user` i selektor „” z `base.html`
+- [x] Szablony `login.html` i `register.html`
+- [x] Seed demo tylko w trybie deweloperskim, hasło demo opisane w README
+- [x] Testy: rejestracja, logowanie, złe hasło, dostęp bez logowania
 
 ### NF4 Izolacja danych (F, razem z F6 i F7)
-- [ ] Test: użytkownik A dostaje 404 dla portfela użytkownika B (osobistego i wspólnego)
+- [x] Test: użytkownik A dostaje 404 dla portfela użytkownika B (osobistego i wspólnego)
 
 ### F7 Wspólny portfel i zaproszenia (V, 1,5 dnia, po migracji z F6)
-- [ ] Trasy `/portfel/<kind>` zmienione na `/portfel/<int:wallet_id>`
-- [ ] `get_wallet(wallet_id)` sprawdza członkostwo przez `wallet_members`
-- [ ] `wallet.html`: `kind` zastąpiony przez `wallet.kind`, zakładki zastąpione listą portfeli użytkownika
-- [ ] `POST /portfele/nowy` ustawia `owner_id` twórcy
-- [ ] Migracja: tabela `invitations` (`code` z `secrets.token_urlsafe`, `expires_at`)
-- [ ] `GET /dolacz/<code>` dopisuje zalogowanego użytkownika do `wallet_members`, wygasły kod daje komunikat
-- [ ] `index` przekierowuje na portfel osobisty
-- [ ] Testy: tworzenie, zaproszenie, wygasły kod, użytkownik w dwóch wspólnych portfelach
+- [x] Trasy `/portfel/<kind>` zmienione na `/portfel/<int:wallet_id>`
+- [x] `get_wallet(wallet_id)` sprawdza członkostwo przez `wallet_members`
+- [x] `wallet.html`: `kind` zastąpiony przez `wallet.kind`, zakładki zastąpione listą portfeli użytkownika
+- [x] `POST /portfele/nowy` ustawia `owner_id` twórcy
+- [x] Migracja: tabela `invitations` (`code` z `secrets.token_urlsafe`, `expires_at`)
+- [x] `GET /dolacz/<code>` dopisuje zalogowanego użytkownika do `wallet_members`, wygasły kod daje komunikat
+- [x] `index` przekierowuje na portfel osobisty
+- [x] Testy: tworzenie, zaproszenie, wygasły kod, użytkownik w dwóch wspólnych portfelach
 
 ### F8 Zatwierdzanie wydatków (V, 2 dni, po F7)
 - [ ] Makieta ekranu zatwierdzania zaakceptowana przez Darię (D, przed startem)
-- [ ] Migracja: `wallets.approval_threshold` (domyślnie 20000 groszy), `expenses.status`, `expenses.decided_by`, `expenses.decided_at`
-- [ ] `add_expense`: wspólny portfel i kwota powyżej progu daje status `pending`
-- [ ] `POST /wydatek/<id>/zatwierdz` i `/odrzuc`: członkostwo, inny użytkownik niż autor, status `pending`
-- [ ] Wszystkie sumy (`month_total`, `by_category`, `by_person`, `total`) filtrują `status='approved'` przez jedną wspólną stałą SQL
-- [ ] Karta „” i status widoczny na liście
-- [ ] `POST /portfel/<id>/prog` tylko dla właściciela portfela
-- [ ] Testy: TC-F8-01 (powyżej progu daje „”), TC-F8-02 (autor nie zatwierdza), odrzucenie, sumy bez oczekujących
+- [x] Migracja: `wallets.approval_threshold` (domyślnie 20000 groszy), `expenses.status`, `expenses.decided_by`, `expenses.decided_at`
+- [x] `add_expense`: wspólny portfel i kwota powyżej progu daje status `pending`
+- [x] `POST /wydatek/<id>/zatwierdz` i `/odrzuc`: członkostwo, inny użytkownik niż autor, status `pending`
+- [x] Wszystkie sumy (`month_total`, `by_category`, `by_person`, `total`) filtrują `status='approved'` przez jedną wspólną stałą SQL
+- [x] Karta „” i status widoczny na liście
+- [x] `POST /portfel/<id>/prog` tylko dla właściciela portfela
+- [x] Testy: TC-F8-01 (powyżej progu daje „”), TC-F8-02 (autor nie zatwierdza), odrzucenie, sumy bez oczekujących
 
 ### F10 Limity i tryb Oszczędny (V, 1,5 dnia)
 - [ ] Makieta limitów zaakceptowana (D, przed startem)
 - [ ] Definicja trybu „” potwierdzona przez Darię
-- [ ] Migracja: `category_limits(wallet_id, category_id, amount)`
-- [ ] `budget.py`: `limit_state(spent, limit)` (ostrzeżenie od 80%) i `saver_mode(spent_total, limits_total, today)`
-- [ ] Formularz ustawiania limitów, baner i kolorowanie pasków w `wallet.html`
-- [ ] Testy jednostkowe obu funkcji, w tym granica 80%, brak limitów, koniec miesiąca
+- [x] Migracja: `category_limits(wallet_id, category_id, amount)`
+- [x] `budget.py`: `limit_state(spent, limit)` (ostrzeżenie od 80%) i `saver_mode(spent_total, limits_total, today)`
+- [x] Formularz ustawiania limitów, baner i kolorowanie pasków w `wallet.html`
+- [x] Testy jednostkowe obu funkcji, w tym granica 80%, brak limitów, koniec miesiąca
 
 ### F9 Komentarz i F19 Edycja (F, po 0,5 dnia, po F6)
-- [ ] Migracja: `expenses.comment`; pole w formularzu i na liście (F9)
-- [ ] Opis i komentarz widoczne na ekranie 360 px: usunąć ukrywanie trzeciej kolumny w `@media (max-width: 700px)` w `static/style.css` i pokazać opis jako drugą linię pod kategorią (NF1)
-- [ ] Funkcja walidacji formularza wydatku wyciągnięta z `add_expense` i użyta w dodawaniu oraz edycji
-- [ ] `GET/POST /wydatek/<id>/edytuj` tylko dla autora (F19)
-- [ ] Edycja kwoty zatwierdzonego wydatku powyżej progu cofa status do `pending`
-- [ ] Testy: edycja własnego, odmowa edycji cudzego, zmiana statusu po edycji
+- [x] Migracja: `expenses.comment`; pole w formularzu i na liście (F9)
+- [x] Opis i komentarz widoczne na ekranie 360 px: usunąć ukrywanie trzeciej kolumny w `@media (max-width: 700px)` w `static/style.css` i pokazać opis jako drugą linię pod kategorią (NF1)
+- [x] Funkcja walidacji formularza wydatku wyciągnięta z `add_expense` i użyta w dodawaniu oraz edycji
+- [x] `GET/POST /wydatek/<id>/edytuj` tylko dla autora (F19)
+- [x] Edycja kwoty zatwierdzonego wydatku powyżej progu cofa status do `pending`
+- [x] Testy: edycja własnego, odmowa edycji cudzego, zmiana statusu po edycji
 
 ### NF11 Hosting i trwałość (F, razem z F6)
 - [ ] Konto PythonAnywhere, plik WSGI, zmienne środowiskowe (`SECRET_KEY`)
@@ -104,7 +104,7 @@ Skróty: **V** Valentyn, **D** Daria, **F** Filip.
 
 ### Dokumentacja sprintu 1
 - [ ] Kryteria akceptacji F8 i F10 dopracowane przez Darię (D)
-- [ ] Scenariusze testowe F6–F10, F19 w `docs/testy.md` (F)
+- [x] Scenariusze testowe F6–F10, F19 w `docs/testy.md` (F)
 - [ ] Statusy w `docs/backlog.md` zaktualizowane (D)
 - [ ] Wpis spotkania 2 (13.11) i 3 (20.11) w `docs/postepy.md` (V)
 - [ ] Retrospektywa sprintu 1 w `docs/postepy.md` (wszyscy)
