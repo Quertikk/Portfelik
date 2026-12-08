@@ -80,7 +80,8 @@ requirements.txt  zależności Pythona
 | [docs/specyfikacja.md](docs/specyfikacja.md) | Specyfikacja wymagań: kryteria akceptacji, architektura |
 | [docs/backlog.md](docs/backlog.md) | Backlog produktu: wymagania funkcjonalne i niefunkcjonalne, priorytety, szacunki |
 | [docs/harmonogram.md](docs/harmonogram.md) | Sprinty, wykres Gantta, podział prac (WBS), macierz RAM |
-| [docs/postepy.md](docs/postepy.md) | Dziennik postępów z cotygodniowych spotkań |
+| [docs/postepy.md](docs/postepy.md) | Dziennik postępów z cotygodniowych spotkań, przeglądy i retrospektywy sprintów |
+| [docs/scrum.md](docs/scrum.md) | Role Scrum, backlogi sprintów, wykresy spalania (burndown) |
 | [docs/testy.md](docs/testy.md) | Scenariusze testowe z odwołaniem do testów automatycznych |
 | [docs/uml.md](docs/uml.md) | Diagramy UML: przypadki użycia, sekwencja odczytu paragonu, stany wydatku |
 | [docs/opis-techniczny.md](docs/opis-techniczny.md) | Opis powykonawczy: pliki, trasy, baza, zmienne środowiskowe, bezpieczeństwo, wydajność |
@@ -91,7 +92,9 @@ requirements.txt  zależności Pythona
 
 ## Status
 
-Sprinty 0–2 zakończone, sprint 3 (jakość i dokumentacja) w toku, zamrożenie funkcji 08.12, oddanie 11.12.2026.
+Wersja 1.0. Sprinty 0–2 zakończone, sprint 3 (jakość i dokumentacja) w toku, zamrożenie funkcji 08.12, oddanie 11.12.2026.
+
+Aplikacja na serwerze: **https://bilib.pythonanywhere.com** (PythonAnywhere, baza SQLite).
 
 | Obszar | Stan |
 |---|---|
