@@ -106,9 +106,9 @@ Przypadki użycia, ER (powyżej), sekwencja „odczyt paragonu”, stany wydatku
 | Spotkanie tygodniowe (piątek) | Co zrobiono i plan na kolejny tydzień; na końcu sprintu dodatkowo retrospektywa |
 | Definition of Done | Kod w Pull Requeście zrecenzowanym przez drugą osobę; kryteria akceptacji spełnione i potwierdzone przez Właściciela produktu; test automatyczny dla nowej logiki; scenariusz testowy dopisany; działa na telefonie; backlog i dokumentacja zaktualizowane |
 | Kod z AI | Przeglądany w PR i testowany, zgodnie z README |
-| Branche | Docelowo `main` chroniony, a praca na gałęziach `feature/<ID>` (patrz „Stan faktyczny procesu” poniżej) |
+| Branche | `main` jest gałęzią docelową (ochrona do potwierdzenia w ustawieniach repozytorium); praca na gałęzi roboczej `filip/projekt`, zmiany trafiają do `main` Pull Requestem |
 
-**Stan faktyczny procesu (09.12.2026).** Na GitHubie jest jeden Pull Request: #32 „Etap 0” (06.11.2026). Prace sprintów 1–3 powstawały na jednej gałęzi `filip/projekt` i trafiły na `main` bez osobnych Pull Requestów i bez gałęzi `feature/<ID>`; według [postepy.md](postepy.md) Valentyn przeglądał je przy scalaniu. Ochrona gałęzi `main` (wymóg Pull Requesta i zatwierdzenia) nie jest potwierdzona w ustawieniach repozytorium. Od zmian F20 i poprawek po audycie obowiązuje proces z tabeli: osobna gałąź `feature/<ID>`, Pull Request i recenzja Valentyna przed scaleniem.
+**Stan faktyczny procesu (09.12.2026).** Na GitHubie jest jeden Pull Request: #32 „Etap 0” (06.11.2026). Prace sprintów 1–3 powstawały na jednej gałęzi roboczej `filip/projekt` i trafiły na `main` bez osobnych Pull Requestów, a gałęzie `feature/<ID>` nie powstały; według [postepy.md](postepy.md) Valentyn przeglądał je przy scalaniu. Ochrona gałęzi `main` (wymóg Pull Requesta i zatwierdzenia) nie jest potwierdzona w ustawieniach repozytorium. Od zmian F20 i poprawek po audycie obowiązuje proces z tabeli, z gałęzią roboczą `filip/projekt` zamiast `feature/<ID>`: Pull Request do `main` i recenzja Valentyna przed scaleniem.
 
 ## 6. Dokumentacja wymagana przez prowadzącego
 
