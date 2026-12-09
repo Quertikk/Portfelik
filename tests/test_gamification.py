@@ -87,3 +87,11 @@ def test_virtual_penalty_for_exceeded_limit(client):
     seed(THIS, [], limits=[(6, 10000)])  # demo: Filip wydał 199 zł na Zakupy
     html = client.get(f"/portfel/{MINE}").get_data(as_text=True)
     assert "Limit „Zakupy” przekroczony. Wirtualna kara:" in html
+
+
+def test_months_before_first_expense_give_no_piggy_deposit_or_badge(client):
+    seed(PREV, [(1250, 1)], limits=[(1, 60000)])
+    assert "nic do przeniesienia" in move(client, date(2000, 1, 1))  # miesiąc sprzed pierwszego wydatku portfela
+    assert query("SELECT * FROM piggy_deposits") == []
+    html = client.get(f"/portfel/{MINE}?m=2000-01").get_data(as_text=True)
+    assert "🏆 Pod kontrolą" not in html

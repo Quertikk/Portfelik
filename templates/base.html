@@ -14,7 +14,7 @@
     <form method="post" action="{{ url_for('auth.logout') }}" class="who">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <a href="{{ url_for('subscriptions') }}">Subskrypcje</a>
-      <span>{{ g.user.name }}</span>
+      <a href="{{ url_for('auth.account') }}">{{ g.user.name }}</a>
       <button class="secondary">Wyloguj</button>
     </form>
     {% endif %}

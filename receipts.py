@@ -1,6 +1,6 @@
 """F11: odczyt paragonu ze zdjęcia przez zewnętrzny model. Zdjęcie żyje tylko w pamięci (NF6).
 
-Dostawca to funkcja (bajty, mime) -> tekst JSON; nowego dodaje się do PROVIDERS i wybiera zmienną RECEIPT_PROVIDER.
+Dostawcą jest Gemini (`gemini`: bajty, mime -> tekst JSON); inny dostawca wymaga nowej funkcji i zmiany `read_receipt`.
 Klucz API tylko ze zmiennej środowiskowej (NF9).
 """
 import base64
@@ -16,7 +16,7 @@ from budget import parse_amount
 CATEGORIES = [name for name, _ in db.CATEGORIES]
 MAX_BYTES = 5 * 1024 * 1024
 TRANSIENT = (500, 502, 503, 504)  # HTTP: przeciążenie dostawcy; 429 (limit dzienny) nie ma sensu ponawiać
-TRIES = 3
+TRIES = 2  # worker darmowego hostingu jest zajęty przez cały odczyt: najwyżej ok. 2 x 20 s + przerwa
 PROMPT = ("Odczytaj paragon ze zdjęcia. amount: kwota faktycznie zapłacona jako tekst, np. \"12,50\": pozycja \"DO ZAPŁATY\", a gdy jej nie ma, \"SUMA PLN\". "
           "date: data zakupu w formacie RRRR-MM-DD. shop: nazwa sklepu. "
           f"category: dokładnie jedna z: {', '.join(CATEGORIES)}. "
@@ -57,7 +57,7 @@ def gemini(image_bytes, mime):
         json.dumps(body).encode(), {"Content-Type": "application/json", "x-goog-api-key": key})
     for attempt in range(TRIES):
         try:
-            with urllib.request.urlopen(req, timeout=45) as resp:
+            with urllib.request.urlopen(req, timeout=20) as resp:
                 return json.load(resp)["candidates"][0]["content"]["parts"][0]["text"]
         except (OSError, KeyError, IndexError, ValueError) as e:  # URLError i TimeoutError to OSError
             # przeciążenie (503) i przekroczenie czasu bywają chwilowe; inne błędy kończą od razu
@@ -67,13 +67,9 @@ def gemini(image_bytes, mime):
             time.sleep(2 * (attempt + 1))
 
 
-PROVIDERS = {"gemini": gemini}
-
-
 def read_receipt(image_bytes, mime):
     """Słownik z surowymi polami amount, date, shop, category (teksty); walidację robi wywołujący."""
-    provider = PROVIDERS[os.environ.get("RECEIPT_PROVIDER", "gemini")]
-    text = provider(image_bytes, mime)
+    text = gemini(image_bytes, mime)
     try:
         data = json.loads(text)
     except (TypeError, ValueError) as e:

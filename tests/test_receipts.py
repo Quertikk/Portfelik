@@ -22,7 +22,7 @@ def fake_model(monkeypatch, answer):
             raise answer
         return answer if isinstance(answer, str) else json.dumps(answer)
 
-    monkeypatch.setitem(receipts.PROVIDERS, "gemini", provider)
+    monkeypatch.setattr(receipts, "gemini", provider)
     return calls
 
 
@@ -205,7 +205,7 @@ def http_error(code):
 
 def test_gemini_retries_after_overload(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "k")
-    answers = [http_error(503), TimeoutError(), FakeResponse(
+    answers = [http_error(503), FakeResponse(
         json.dumps({"candidates": [{"content": {"parts": [{"text": "ok"}]}}]}).encode())]
 
     def urlopen(req, timeout):
@@ -218,7 +218,21 @@ def test_gemini_retries_after_overload(monkeypatch):
     assert receipts.gemini(PNG, "image/png") == "ok" and not answers
 
 
-def test_gemini_gives_up_after_three_tries(monkeypatch):
+def test_gemini_retries_after_timeout(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    answers = [TimeoutError(), FakeResponse(json.dumps({"candidates": [{"content": {"parts": [{"text": "ok"}]}}]}).encode())]
+
+    def urlopen(req, timeout):
+        a = answers.pop(0)
+        if isinstance(a, Exception):
+            raise a
+        return a
+
+    monkeypatch.setattr(receipts.urllib.request, "urlopen", urlopen)
+    assert receipts.gemini(PNG, "image/png") == "ok" and not answers
+
+
+def test_gemini_gives_up_after_all_tries(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "k")
     calls = []
 

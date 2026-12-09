@@ -101,10 +101,17 @@ SHARED_WALLET = "Wspólne mieszkanie"
 
 
 def connect():
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=15)  # czekanie na zapis innego procesu zamiast „database is locked”
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
+
+
+def delete_wallet(conn, wallet_id):
+    """Usuwa portfel razem z wydatkami, limitami, zaproszeniami, skarbonką i członkostwami."""
+    for table in ("expenses", "category_limits", "invitations", "piggy_deposits", "wallet_members"):
+        conn.execute(f"DELETE FROM {table} WHERE wallet_id = ?", (wallet_id,))
+    conn.execute("DELETE FROM wallets WHERE id = ?", (wallet_id,))
 
 
 def migrate(conn):
