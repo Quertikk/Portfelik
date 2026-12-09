@@ -40,9 +40,12 @@ def test_invitation_lets_other_user_join(app, client):
     code = invite_code(client, wid)
     other = login(app.test_client(), "Daria")
     assert other.get(f"/portfel/{wid}").status_code == 404  # przed dołączeniem
-    assert other.get(f"/dolacz/{code}").location.endswith(f"/portfel/{wid}")
+    page = other.get(f"/dolacz/{code}")  # sam link nie dołącza
+    assert page.status_code == 200 and "Dołącz do portfela" in page.get_data(as_text=True)
+    assert other.get(f"/portfel/{wid}").status_code == 404
+    assert other.post(f"/dolacz/{code}").location.endswith(f"/portfel/{wid}")
     assert other.get(f"/portfel/{wid}").status_code == 200
-    other.get(f"/dolacz/{code}")  # ponowne wejście w link nie dubluje członkostwa
+    other.post(f"/dolacz/{code}")  # ponowne dołączenie nie dubluje członkostwa
     assert query("SELECT COUNT(*) FROM wallet_members WHERE wallet_id = ?", wid)[0][0] == 2
 
 

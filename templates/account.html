@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Konto · Portfelik{% endblock %}
+{% block content %}
+<section class="card auth">
+  <h1>Konto: {{ g.user.name }}</h1>
+  <p class="muted">{{ g.user.email }}</p>
+  <h2>Zmiana hasła</h2>
+  <form method="post" action="{{ url_for('auth.change_password') }}" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="password">Obecne hasło</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <label for="new_password">Nowe hasło (co najmniej 8 znaków)</label>
+    <input id="new_password" name="new_password" type="password" autocomplete="new-password" minlength="8" required>
+    <button type="submit">Zmień hasło</button>
+  </form>
+</section>
+<section class="card auth">
+  <h2>Usunięcie konta</h2>
+  <p class="muted">Usuwa konto, Twój portfel osobisty, wspólne portfele, w których jesteś sam, oraz wszystkie Twoje wydatki i subskrypcje.
+    Nie da się tego cofnąć. Jeśli jesteś właścicielem wspólnego portfela z innymi osobami, najpierw go usuń.</p>
+  <form method="post" action="{{ url_for('auth.delete_account') }}" class="stack"
+        data-confirm="Usunąć konto razem ze wszystkimi danymi? Tego nie da się cofnąć.">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="password_del">Hasło</label>
+    <input id="password_del" name="password" type="password" autocomplete="current-password" required>
+    <button type="submit" class="secondary danger">Usuń konto</button>
+  </form>
+</section>
+{% endblock %}

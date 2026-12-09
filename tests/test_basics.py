@@ -52,3 +52,10 @@ def test_who_paid_lists_every_member_with_their_total(client):
     for name in ("Valentyn", "Daria", "Filip"):
         assert name in html.split("Kto ile zapłacił")[1].split("Rozliczenie")[0]
     assert "240,00 zł" in html  # Daria
+
+
+def test_date_outside_2000_2100_is_not_saved(client):
+    before = query("SELECT COUNT(*) FROM expenses")[0][0]
+    for spent_on in ("0026-11-10", "2101-01-01"):
+        client.post("/portfel/3/dodaj", data={"amount": "5", "category_id": 1, "spent_on": spent_on})
+    assert query("SELECT COUNT(*) FROM expenses")[0][0] == before

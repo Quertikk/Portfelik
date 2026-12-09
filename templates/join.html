@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Zaproszenie · Portfelik{% endblock %}
+{% block content %}
+<section class="card auth">
+  <h1>Zaproszenie do portfela</h1>
+  <p>Zostałeś zaproszony do wspólnego portfela <strong>{{ wallet_name }}</strong>. Po dołączeniu zobaczysz jego wydatki i będziesz mógł dodawać własne.</p>
+  <form method="post" action="{{ url_for('join', code=code) }}" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit">Dołącz do portfela</button>
+  </form>
+  <p class="muted"><a href="{{ url_for('index') }}">Nie dołączam</a></p>
+</section>
+{% endblock %}

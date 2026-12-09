@@ -1,6 +1,6 @@
 # Diagramy UML
 
-Diagramy w składni Mermaid, GitHub rysuje je w podglądzie pliku. Architektura i model danych są w [specyfikacji](specyfikacja.md#4-architektura).
+Diagramy w składni Mermaid, GitHub rysuje je w podglądzie pliku. Architektura i model danych są w [specyfikacji](specyfikacja.md#4-architektura).
 
 ## Przypadki użycia
 
@@ -21,7 +21,7 @@ flowchart LR
     C --> UC8(Zobaczyć rozliczenie)
     C --> UC9(Dołączyć przez link zaproszenia)
     W --> UC10(Ustawić próg zatwierdzania i limity)
-    W --> UC11(Utworzyć link zaproszenia)
+    C --> UC11(Utworzyć link zaproszenia)
     UC3 -.-> M
     C -. jest też .-> U
     W -. jest też .-> C
@@ -63,7 +63,8 @@ stateDiagram-v2
     [*] --> pending: dodanie, portfel wspólny i kwota powyżej progu
     pending --> approved: zatwierdza inny członek
     pending --> rejected: odrzuca inny członek
-    approved --> pending: autor podnosi kwotę powyżej progu
+    approved --> pending: autor zmienia kwotę na wyższą niż próg
+    pending --> approved: autor zmienia kwotę na nie wyższą niż próg
     approved --> approved: edycja opisu, kategorii, daty lub kwoty do progu
     rejected --> rejected: edycja (status zostaje)
     approved --> [*]: usunięcie przez autora
@@ -71,4 +72,4 @@ stateDiagram-v2
     rejected --> [*]: usunięcie przez autora
 ```
 
-Do sum miesiąca, kategorii, osób, limitów i rozliczenia wchodzą tylko wydatki w stanie `approved`.
+Do sum miesiąca, kategorii, osób, limitów i rozliczenia wchodzą tylko wydatki w stanie `approved`.

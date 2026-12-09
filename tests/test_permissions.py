@@ -41,8 +41,8 @@ def test_member_of_other_wallet_cannot_see_expense_edit_or_decide(app, client):
     e = add(client, wallet=WALLET["Filip"], amount="5")
     daria = login(app.test_client(), "Daria")
     assert daria.get(f"/wydatek/{e['id']}/edytuj").status_code == 404
-    assert daria.post(f"/wydatek/{e['id']}/zatwierdz").status_code == 404
-    assert daria.post(f"/wydatek/{e['id']}/odrzuc").status_code == 404
+    assert daria.post(f"/wydatek/{e['id']}/zatwierdz", data={"amount": e["amount"]}).status_code == 404
+    assert daria.post(f"/wydatek/{e['id']}/odrzuc", data={"amount": e["amount"]}).status_code == 404
 
 
 def test_non_member_cannot_add_export_or_invite(app):
@@ -60,8 +60,8 @@ def test_non_owner_cannot_set_limits(app):
 
 def test_already_decided_expense_cannot_be_decided_again(client, daria):
     e = add(client, amount="500")
-    daria.post(f"/wydatek/{e['id']}/zatwierdz")
-    resp = daria.post(f"/wydatek/{e['id']}/odrzuc", follow_redirects=True)
+    daria.post(f"/wydatek/{e['id']}/zatwierdz", data={"amount": e["amount"]})
+    resp = daria.post(f"/wydatek/{e['id']}/odrzuc", data={"amount": e["amount"]}, follow_redirects=True)
     assert "nie czeka już" in resp.get_data(as_text=True)
     assert query("SELECT status FROM expenses WHERE id = ?", e["id"])[0][0] == "approved"
 

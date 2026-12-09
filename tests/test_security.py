@@ -3,6 +3,7 @@ import re
 import app as app_module
 import auth as auth_module
 import db
+import throttle
 
 TOKEN = re.compile(r'name="csrf_token" value="([^"]+)"')
 
@@ -98,3 +99,20 @@ def test_unknown_email_also_checks_a_hash(anon, monkeypatch):
 def test_register_rejects_overlong_password(anon):
     resp = anon.post("/rejestracja", data={"name": "Ola", "email": "ola@example.com", "password": "x" * 129})
     assert resp.status_code == 400
+
+
+def test_login_attempts_do_not_touch_receipt_counter(anon):
+    anon.post("/logowanie", data={"email": "receipt", "password": "zle"})
+    assert throttle.count("receipt", 3600) == 0
+
+
+def test_hsts_header(client):
+    assert client.get("/portfel/3").headers["Strict-Transport-Security"] == "max-age=31536000"
+
+
+def test_empty_secret_key_file_is_replaced(monkeypatch, tmp_path):
+    monkeypatch.delenv("SECRET_KEY", raising=False)
+    monkeypatch.setattr(app_module, "__file__", str(tmp_path / "app.py"))
+    (tmp_path / "secret_key.txt").write_text("")
+    key = app_module.load_secret_key()
+    assert len(key) == 64 and (tmp_path / "secret_key.txt").read_text() == key

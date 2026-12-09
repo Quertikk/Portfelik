@@ -3,6 +3,7 @@ import csv
 import io
 import os
 import secrets
+import time
 from datetime import date
 from pathlib import Path
 
@@ -24,11 +25,17 @@ def load_secret_key():
     if key:
         return key
     path = Path(__file__).with_name("secret_key.txt")
-    if not path.exists():
+    key = path.read_text().strip() if path.exists() else ""
+    if not key:  # brak pliku albo pusty (przerwany pierwszy start)
         path.touch(mode=0o600)  # na wspólnym serwerze klucza nie czytają inni użytkownicy
-        path.write_text(secrets.token_hex(32))
-    return path.read_text().strip()
+        key = secrets.token_hex(32)
+        path.write_text(key)
+    return key
 
+
+if hasattr(time, "tzset"):  # serwer działa w UTC; „dziś”, miesiące i przypomnienia liczymy po polsku czasie (Windows ma strefę lokalną)
+    os.environ["TZ"] = "Europe/Warsaw"
+    time.tzset()
 
 app = Flask(__name__)
 app.secret_key = load_secret_key()
@@ -43,6 +50,7 @@ app.register_blueprint(auth_bp)
 SECURITY_HEADERS = {
     "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none';"
                                " form-action 'self'; base-uri 'none'; object-src 'none'",
+    "Strict-Transport-Security": "max-age=31536000",  # przez http przeglądarki go ignorują, więc praca lokalna się nie zmienia
     "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "same-origin"}
 RECEIPT_LIMITS = (("user", 20), ("all", 200))  # odczyty paragonu na godzinę: na użytkownika i łącznie (koszt klucza API)
 
@@ -143,13 +151,28 @@ def month_total(wallet_id, month):
         (wallet_id, month.strftime("%Y-%m"))).fetchone()[0]
 
 
+def first_month(wallet_id):
+    """'RRRR-MM' pierwszego zatwierdzonego wydatku portfela; None, gdy go nie ma."""
+    return g.conn.execute(f"SELECT MIN(substr(e.spent_on, 1, 7)) FROM expenses e WHERE e.wallet_id = ? AND {APPROVED}",
+                          (wallet_id,)).fetchone()[0]
+
+
+def month_closed(wallet_id, month):
+    """F14/F15: miesiąc zakończony, nie wcześniejszy niż pierwszy wydatek portfela i z ostatnich 12 miesięcy.
+
+    Okno 12 miesięcy ogranicza napompowanie skarbonki wydatkiem z datą wstecz.
+    """
+    today = date.today()
+    oldest = max(first_month(wallet_id) or "9", shift_month(today.replace(day=1), -12).strftime("%Y-%m"))
+    return month_done(month, today) and month.strftime("%Y-%m") >= oldest
+
+
 def prev_averages(wallet_id, month):
     """F12: średnie miesięczne kategorii z 3 poprzednich miesięcy ({category_id: grosze}); {} bez historii.
 
     Dzielnik to liczba tych miesięcy, które zaczęły się nie wcześniej niż pierwszy zatwierdzony wydatek portfela.
     """
-    first = g.conn.execute(f"SELECT MIN(substr(e.spent_on, 1, 7)) FROM expenses e WHERE e.wallet_id = ? AND {APPROVED}",
-                           (wallet_id,)).fetchone()[0]
+    first = first_month(wallet_id)
     months = sum(shift_month(month, -i).strftime("%Y-%m") >= (first or "9") for i in (1, 2, 3))
     if not months:
         return {}
@@ -212,16 +235,43 @@ def invite(wallet_id):
     return redirect(url_for("wallet", wallet_id=w["id"]))
 
 
-@app.get("/dolacz/<code>")
+@app.route("/dolacz/<code>", methods=["GET", "POST"])
 def join(code):
-    inv = g.conn.execute("SELECT wallet_id FROM invitations WHERE code = ? AND expires_at > datetime('now')",
-                         (code,)).fetchone()
+    """GET pokazuje potwierdzenie, dołącza dopiero POST (link nie zmienia stanu, więc obca strona nie dopisze nas do portfela)."""
+    inv = g.conn.execute(
+        "SELECT i.wallet_id, w.name FROM invitations i JOIN wallets w ON w.id = i.wallet_id"
+        " WHERE i.code = ? AND i.expires_at > datetime('now')", (code,)).fetchone()
     if inv is None:
         flash("Zaproszenie wygasło lub jest nieprawidłowe. Poproś o nowy link.", "error")
         return redirect(url_for("index"))
+    if request.method == "GET":
+        return render_template("join.html", wallet_name=inv["name"], code=code)
     g.conn.execute("INSERT OR IGNORE INTO wallet_members VALUES (?, ?)", (inv["wallet_id"], g.user["id"]))
     flash("Dołączono do wspólnego portfela.", "ok")
     return redirect(url_for("wallet", wallet_id=inv["wallet_id"]))
+
+
+@app.post("/portfel/<int:wallet_id>/opusc")
+def leave_wallet(wallet_id):
+    """Członek (nie właściciel) wychodzi ze wspólnego portfela; jego wydatki zostają w historii portfela."""
+    w = get_wallet(wallet_id)
+    if w["kind"] != "shared" or w["owner_id"] == g.user["id"]:
+        flash("Właściciel nie może opuścić portfela. Usuń portfel w ustawieniach.", "error")
+        return redirect(url_for("wallet", wallet_id=w["id"]))
+    g.conn.execute("DELETE FROM wallet_members WHERE wallet_id = ? AND user_id = ?", (w["id"], g.user["id"]))
+    flash("Opuszczono portfel. Twoje wydatki zostają w jego historii.", "ok")
+    return redirect(url_for("index"))
+
+
+@app.post("/portfel/<int:wallet_id>/usun")
+def remove_wallet(wallet_id):
+    """Właściciel usuwa wspólny portfel ze wszystkimi wydatkami (decyzja nieodwracalna)."""
+    w = owned_wallet(wallet_id)
+    if w["kind"] != "shared":
+        abort(404)
+    db.delete_wallet(g.conn, w["id"])
+    flash("Portfel usunięty.", "ok")
+    return redirect(url_for("index"))
 
 
 @app.get("/portfel/<int:wallet_id>")
@@ -268,7 +318,7 @@ def wallet(wallet_id):
         " WHERE e.wallet_id = ? AND e.status = 'pending' ORDER BY e.spent_on, e.id", (w["id"],)).fetchall()
     total = month_total(w["id"], month)
     prev_total = month_total(w["id"], shift_month(month, -1))
-    done = month_done(month, date.today())
+    done = month_closed(w["id"], month)
     piggy = g.conn.execute("SELECT COALESCE(SUM(amount), 0) FROM piggy_deposits WHERE wallet_id = ?",
                            (w["id"],)).fetchone()[0]
     moved = g.conn.execute("SELECT amount FROM piggy_deposits WHERE wallet_id = ? AND month = ?",
@@ -419,7 +469,8 @@ def expense_form():
             "description": (f.get("description") or "").strip()[:200],
             "comment": (f.get("comment") or "").strip()[:200]}
     try:  # isoformat(): fromisoformat przyjmuje też "20261110" i "2026-W45-2", a miesiące liczymy po substr(spent_on, 1, 7)
-        data["spent_on"] = date.fromisoformat(data["spent_on"]).isoformat()
+        d = date.fromisoformat(data["spent_on"])
+        data["spent_on"] = d.isoformat() if 2000 <= d.year <= 2100 else None  # ten sam zakres co w parse_month
     except ValueError:
         data["spent_on"] = None
     valid_cat = g.conn.execute("SELECT 1 FROM categories WHERE id = ?", (data["category_id"],)).fetchone()
@@ -486,11 +537,14 @@ def decide(expense_id, status):
         flash("Własny wydatek musi zatwierdzić inny członek portfela.", "error")
     elif e["status"] != "pending":
         flash("Ten wydatek nie czeka już na decyzję.", "error")
-    else:
-        g.conn.execute(
-            "UPDATE expenses SET status = ?, decided_by = ?, decided_at = datetime('now') WHERE id = ?",
-            (status, g.user["id"], expense_id))
+    elif request.form.get("amount", type=int) != e["amount"]:  # autor zmienił kwotę po załadowaniu strony
+        flash("Kwota wydatku się zmieniła. Sprawdź ją i zdecyduj jeszcze raz.", "error")
+    elif g.conn.execute(
+            "UPDATE expenses SET status = ?, decided_by = ?, decided_at = datetime('now') WHERE id = ? AND status = 'pending'",
+            (status, g.user["id"], expense_id)).rowcount:
         flash("Wydatek zatwierdzony." if status == "approved" else "Wydatek odrzucony.", "ok")
+    else:
+        flash("Ten wydatek nie czeka już na decyzję.", "error")
     return redirect(request.referrer or url_for("wallet", wallet_id=e["wallet_id"]))
 
 
@@ -548,7 +602,7 @@ def piggy_move(wallet_id):
     """
     w = get_wallet(wallet_id)
     month = parse_month(request.args.get("m") or request.form.get("m"))
-    amount = sum(piggy_proposal(w["id"], month)) if month_done(month, date.today()) else 0
+    amount = sum(piggy_proposal(w["id"], month)) if month_closed(w["id"], month) else 0
     if amount <= 0:
         flash("Nie ma teraz nic do przeniesienia do skarbonki.", "error")
     elif g.conn.execute("INSERT OR IGNORE INTO piggy_deposits (wallet_id, month, amount) VALUES (?, ?, ?)",

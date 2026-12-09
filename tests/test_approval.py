@@ -36,14 +36,14 @@ def test_personal_wallet_never_needs_approval(client):
 
 def test_tc_f8_02_author_cannot_approve(client):
     e = add(client, "500")
-    resp = client.post(f"/wydatek/{e['id']}/zatwierdz", follow_redirects=True)
+    resp = client.post(f"/wydatek/{e['id']}/zatwierdz", data={"amount": e["amount"]}, follow_redirects=True)
     assert "inny członek" in resp.get_data(as_text=True)
     assert query("SELECT status FROM expenses WHERE id = ?", e["id"])[0]["status"] == "pending"
 
 
 def test_other_member_approves(client, daria):
     e = add(client, "500")
-    daria.post(f"/wydatek/{e['id']}/zatwierdz")
+    daria.post(f"/wydatek/{e['id']}/zatwierdz", data={"amount": e["amount"]})
     row = query("SELECT status, decided_by, decided_at FROM expenses WHERE id = ?", e["id"])[0]
     assert row["status"] == "approved" and row["decided_at"]
     assert row["decided_by"] == query("SELECT id FROM users WHERE name = 'Daria'")[0]["id"]
@@ -51,11 +51,11 @@ def test_other_member_approves(client, daria):
 
 def test_rejected_expense_stays_in_history_without_counting(client, daria):
     e = add(client, "500", description="Telewizor")
-    daria.post(f"/wydatek/{e['id']}/odrzuc")
+    daria.post(f"/wydatek/{e['id']}/odrzuc", data={"amount": e["amount"]})
     assert query("SELECT status FROM expenses WHERE id = ?", e["id"])[0]["status"] == "rejected"
     html = client.get(f"/portfel/{SHARED}").get_data(as_text=True)
     assert "Telewizor" in html and "odrzucony" in html
-    daria.post(f"/wydatek/{e['id']}/zatwierdz")  # decyzja jest ostateczna
+    daria.post(f"/wydatek/{e['id']}/zatwierdz", data={"amount": e["amount"]})  # decyzja jest ostateczna
     assert query("SELECT status FROM expenses WHERE id = ?", e["id"])[0]["status"] == "rejected"
 
 
@@ -65,7 +65,7 @@ def test_non_member_cannot_decide(app, client):
     with db.connect() as conn:
         conn.execute("DELETE FROM wallet_members WHERE wallet_id = ? AND user_id ="
                      " (SELECT id FROM users WHERE name = 'Daria')", (SHARED,))
-    assert outsider.post(f"/wydatek/{e['id']}/zatwierdz").status_code == 404
+    assert outsider.post(f"/wydatek/{e['id']}/zatwierdz", data={"amount": e["amount"]}).status_code == 404
 
 
 def sums(client):
@@ -82,8 +82,8 @@ def test_pending_not_in_sums(client, daria):
     assert "777,77" in html  # widoczny na liście i w karcie zatwierdzania
     assert format_zl(before) in html
     assert format_zl(before + 77777) not in html
-    e = query("SELECT id FROM expenses WHERE amount = 77777")[0]
-    daria.post(f"/wydatek/{e['id']}/zatwierdz")
+    e = query("SELECT id, amount FROM expenses WHERE amount = 77777")[0]
+    daria.post(f"/wydatek/{e['id']}/zatwierdz", data={"amount": e["amount"]})
     assert format_zl(before + 77777) in sums(client)
 
 
@@ -103,3 +103,11 @@ def test_invalid_threshold_is_rejected(app):
     owner = login(app.test_client(), "Valentyn")
     owner.post(f"/portfel/{SHARED}/prog", data={"threshold": "abc"})
     assert query("SELECT approval_threshold FROM wallets WHERE id = ?", SHARED)[0][0] == 20000
+
+
+def test_decision_with_stale_amount_is_refused(client, daria):
+    e = add(client, "500")
+    client.post(f"/wydatek/{e['id']}/edytuj", data={"amount": "5000", "category_id": 1, "spent_on": e["spent_on"]})
+    resp = daria.post(f"/wydatek/{e['id']}/zatwierdz", data={"amount": e["amount"]}, follow_redirects=True)
+    assert "Kwota wydatku się zmieniła" in resp.get_data(as_text=True)
+    assert query("SELECT status FROM expenses WHERE id = ?", e["id"])[0]["status"] == "pending"

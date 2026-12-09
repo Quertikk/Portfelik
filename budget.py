@@ -26,7 +26,7 @@ def limit_state(spent, limit):
 def saver_mode(spent_total, limits_total, today):
     """Tryb Oszczędny: wydano ponad 80% sumy limitów, a miesiąc jeszcze trwa (przed jego ostatnim dniem).
 
-    Definicja do potwierdzenia przez Właściciela produktu (specyfikacja, F10).
+    Definicja przyjęta przez Właściciela produktu (specyfikacja, F10).
     """
     if limits_total <= 0:
         return False

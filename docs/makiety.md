@@ -1,6 +1,6 @@
 # Makiety ekranów sprintu 1
 
-Makiety opisują ekrany, które już działają w aplikacji (widok desktopowy, na telefonie sekcje układają się jedna pod drugą). Czekają na akceptację Właściciela produktu (Daria). Jeśli coś ma wyglądać inaczej, zmiany wpisujemy tutaj, a potem w kodzie.
+Makiety opisują ekrany, które już działają w aplikacji (widok desktopowy, na telefonie sekcje układają się jedna pod drugą). Właściciel produktu (Daria) zaakceptował je na przeglądzie sprintu 1 (20.11.2026, zob. [postepy.md](postepy.md)). Jeśli coś ma wyglądać inaczej, zmiany wpisujemy tutaj, a potem w kodzie.
 
 ## 1. Zatwierdzanie wydatków (F8)
 
@@ -22,11 +22,11 @@ Autor tego samego wydatku zamiast przycisków widzi napis „Czeka na decyzję i
 
 Na liście wydatków kwota ma podpis pod spodem: „oczekuje” albo „odrzucony”. Takie wydatki nie liczą się do sum miesiąca, do podziału kosztów ani do limitów.
 
-Próg (domyślnie 200 zł) ustawia właściciel portfela w sekcji „Ustawienia portfela”.
+Próg (domyślnie 200 zł) ustawia właściciel portfela w sekcji „Ustawienia portfela”.
 
 ## 2. Limity kategorii i tryb Oszczędny (F10)
 
-Pasek kategorii w karcie „Według kategorii” pokazuje „wydano / limit”. Kolor i podpis zależą od stanu limitu.
+Pasek kategorii w karcie „Według kategorii” pokazuje „wydano / limit”. Kolor i podpis zależą od stanu limitu.
 
 ```
 Poniżej 80%     Jedzenie                 120,00 zł / 600,00 zł
@@ -43,7 +43,7 @@ Powyżej 100%    Restauracje i kawiarnie   32,50 zł / 30,00 zł
 
 Kategoria bez limitu wygląda jak dotąd, bez drugiej kwoty.
 
-Baner trybu Oszczędnego pojawia się nad kartami w bieżącym miesiącu:
+Baner trybu Oszczędnego pojawia się nad kartami w bieżącym miesiącu:
 
 ```
 +--------------------------------------------------------------+
@@ -53,4 +53,4 @@ Baner trybu Oszczędnego pojawia się nad kartami w bieżącym miesiącu:
 +--------------------------------------------------------------+
 ```
 
-Limity ustawia się w zwijanej sekcji „Ustawienia portfela” (po jednym polu na kategorię, puste pole usuwa limit). Przy portfelu wspólnym zmienia je tylko właściciel.
+Limity ustawia się w zwijanej sekcji „Ustawienia portfela” (po jednym polu na kategorię, puste pole usuwa limit). Przy portfelu wspólnym zmienia je tylko właściciel.

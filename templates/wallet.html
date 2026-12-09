@@ -101,6 +101,13 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button type="submit" class="secondary">{{ 'Nowy link' if invitation else 'Utwórz link zaproszenia' }}</button>
     </form>
+    {% if wallet.owner_id != g.user.id %}
+    <form method="post" action="{{ url_for('leave_wallet', wallet_id=wallet.id) }}"
+          data-confirm="Opuścić ten portfel? Twoje wydatki zostaną w jego historii.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="secondary danger">Opuść portfel</button>
+    </form>
+    {% endif %}
   </div>
   {% endif %}
 </section>
@@ -152,10 +159,12 @@
         <div class="actions">
           <form method="post" action="{{ url_for('approve_expense', expense_id=e.id) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="amount" value="{{ e.amount }}">
             <button type="submit">Zatwierdź</button>
           </form>
           <form method="post" action="{{ url_for('reject_expense', expense_id=e.id) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="amount" value="{{ e.amount }}">
             <button type="submit" class="secondary danger">Odrzuć</button>
           </form>
         </div>
@@ -248,6 +257,12 @@
     <label for="threshold">Próg zatwierdzania (zł)</label>
     <input id="threshold" name="threshold" inputmode="decimal" value="{{ wallet.approval_threshold | amount }}" required>
     <button type="submit">Zapisz próg</button>
+  </form>
+  <h2>Usunięcie portfela</h2>
+  <form method="post" action="{{ url_for('remove_wallet', wallet_id=wallet.id) }}"
+        data-confirm="Usunąć portfel razem ze wszystkimi wydatkami wszystkich członków? Tego nie da się cofnąć.">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="secondary danger">Usuń portfel</button>
   </form>
   {% endif %}
 </details>

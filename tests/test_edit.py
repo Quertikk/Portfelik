@@ -71,7 +71,7 @@ def test_invalid_edit_changes_nothing(client):
 
 def test_raising_approved_amount_above_threshold_needs_approval_again(client, daria):
     e = add(client, "500")
-    daria.post(f"/wydatek/{e['id']}/zatwierdz")
+    daria.post(f"/wydatek/{e['id']}/zatwierdz", data={"amount": e["amount"]})
     e = query("SELECT * FROM expenses WHERE id = ?", e["id"])[0]
     _, row = edit(client, e, amount="600")
     assert row["status"] == "pending" and row["decided_by"] is None
@@ -85,7 +85,7 @@ def test_approved_expense_edited_below_threshold_stays_approved(client):
 
 def test_editing_description_only_keeps_approval(client, daria):
     e = add(client, "500")
-    daria.post(f"/wydatek/{e['id']}/zatwierdz")
+    daria.post(f"/wydatek/{e['id']}/zatwierdz", data={"amount": e["amount"]})
     e = query("SELECT * FROM expenses WHERE id = ?", e["id"])[0]
     _, row = edit(client, e, description="inny opis")
     assert row["status"] == "approved"
@@ -93,7 +93,7 @@ def test_editing_description_only_keeps_approval(client, daria):
 
 def test_rejected_expense_stays_rejected(client, daria):
     e = add(client, "500")
-    daria.post(f"/wydatek/{e['id']}/odrzuc")
+    daria.post(f"/wydatek/{e['id']}/odrzuc", data={"amount": e["amount"]})
     e = query("SELECT * FROM expenses WHERE id = ?", e["id"])[0]
     _, row = edit(client, e, amount="50")
     assert row["status"] == "rejected"
